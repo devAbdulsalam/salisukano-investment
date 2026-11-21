@@ -16,16 +16,16 @@ import { IoMdOptions } from 'react-icons/io';
 import { FiPrinter } from 'react-icons/fi';
 // import { downloadPDF } from './../hooks/downLoadPdf';
 // import { MdSaveAlt } from 'react-icons/md';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import { formatDateWat } from '../utils/watDate';
+import {
+	buildCreditReceipt,
+	creditReceiptFileName,
+} from '../utils/creditReceiptPdf.js';
 import React from 'react';
 import formatDate from '../hooks/formatDate';
 import loadImageAsBase64 from '../hooks/loadImageAsBase64.js';
 import image from '../assets/logo.jpg';
 import phoneImage from '../assets/call.png';
 import whatsappImage from '../assets/whatsapp.png';
-import capitalizeText from '../hooks/CapitalizeText.js';
 import { FaMinus } from 'react-icons/fa6';
 
 const TransactionDetail = ({ openSideBar }) => {
@@ -106,116 +106,16 @@ const TransactionDetail = ({ openSideBar }) => {
 		loadImage();
 	}, []);
 	const generateReceipt = async () => {
-		const doc = new jsPDF();
-
-		// ✅ Load logo from assets
-
-		// 🖼️ Add logo image (x, y, width, height)
-		doc.addImage(logoBase64, 'PNG', 14, 10, 30, 22); // Adjust as needed
-
-		// Title and Shop Info
-		doc.setFont('helvetica', 'normal');
-		doc.setFontSize(12);
-		doc.text(receiptData.shopName, 14, 36);
-		doc.text(receiptData.email, 14, 42);
-
-		doc.addImage(phoneIcon, 'PNG', 14, 45, 5, 5); // icon size 5x5
-		doc.text(receiptData.phone, 20, 48); // text next to icon
-
-		doc.addImage(whatsappIcon, 'PNG', 14, 52, 5, 5); // WhatsApp icon
-		doc.text(receiptData.whatsapp, 20, 56);
-
-		doc.setFontSize(18);
-		doc.text('Receipt', 150, 30);
-		doc.setFontSize(12);
-		doc.text(
-			`Vehicle: ${data?.invoice?.credits[0]?.vehicleNumber || 'N/A'}`,
-			150,
-			36
-		);
-		doc.text(
-			`Date: ${formatDate(data?.invoice?.date || data?.credit?.date)}`,
-			150,
-			42
-		);
-
-		// Creditor Info
-		doc.setFontSize(14);
-		doc.text('Creditor:', 14, 66);
-
-		doc.setFontSize(12);
-		doc.text(receiptData?.recipient?.name?.toUpperCase(), 14, 72);
-		doc.text(receiptData.recipient.phone, 14, 78);
-
-		// Credit Materials Table
-		const creditMaterials = data?.invoice?.credits?.[0]?.materials || [];
-
-		doc.setFontSize(14);
-		doc.text('Credits:', 14, 90);
-		autoTable(doc, {
-			startY: 92,
-			head: [['ITEM DETAIL', 'QTY', 'RATE N', 'AMOUNT N']],
-			body: creditMaterials.map((item) => [
-				capitalizeText(item.product),
-				item.qty,
-				`${item.rate.toLocaleString()}`,
-				(item.qty * item.rate).toLocaleString(),
-			]),
-		});
-
-		let finalY = doc.lastAutoTable.finalY || 98;
-
-		// Debit Transactions Table
-		const debits = data?.invoice?.debits || [];
-		if (debits.length > 0) {
-			doc.setFontSize(14);
-			doc.text('Less:', 14, finalY + 12);
-
-			autoTable(doc, {
-				startY: finalY + 15,
-				head: [['Description', 'Amount N', 'Date']],
-				body: debits.map((d) => [
-					capitalizeText(d.description || d.remark || '-'),
-					`${d.total.toLocaleString()}`,
-					formatDateWat(d.date, 'PP'),
-				]),
-			});
-			finalY = doc.lastAutoTable.finalY || finalY + 30;
+		if (!data?.invoice) {
+			toast.error('Receipt is not ready yet');
+			return;
 		}
-
-		// Totals
-		doc.setFontSize(10);
-		doc.text(
-			`Credit: NGN${(data?.invoice?.totalCredits || 0).toLocaleString()}.00`,
-			150,
-			finalY + 10
-		);
-		doc.text(
-			`Debit: NGN${(data?.invoice?.totalDebits || 0).toLocaleString()}.00`,
-			150,
-			finalY + 16
-		);
-		doc.text(
-			`Balance: NGN${(data?.invoice?.total || 0).toLocaleString()}.00`,
-			150,
-			finalY + 22
-		);
-
-		// Footer
-		doc.setFontSize(12);
-		doc.text('Thank you for doing business with us', 14, finalY + 30);
-		doc.setFontSize(10);
-		doc.text(
-			`Powered by ${receiptData.dev.name} | ${receiptData.dev.email}`,
-			14,
-			finalY + 36
-		);
-
-		doc.save(
-			`${receiptData?.recipient?.name?.toUpperCase()} ${formatDate(
-				data?.invoice?.date || data?.credit?.date
-			)} receipt.pdf`
-		);
+		const doc = buildCreditReceipt({
+			data,
+			shop: receiptData,
+			images: { logo: logoBase64, phone: phoneIcon, whatsapp: whatsappIcon },
+		});
+		doc.save(creditReceiptFileName(data));
 	};
 	const handelDelete = async () => {
 		if (!data) {
@@ -471,6 +371,13 @@ const TransactionDetail = ({ openSideBar }) => {
 						<p className="capitalize">{receiptData.recipient.name}</p>
 						<p>{receiptData.recipient.phone}</p>
 					</div>
+					{data?.company && (
+						<div className="mb-4">
+							<h2 className="font-semibold mb-1">Company:</h2>
+							<p className="capitalize">{data.company.name}</p>
+							{data.company.phone && <p>{data.company.phone}</p>}
+						</div>
+					)}
 					{/* {data?.invoice */}
 					<div className="mb-6">
 						<div className=" flex justify-between w-full">

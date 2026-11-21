@@ -292,7 +292,10 @@ export const getCredit = async (req, res) => {
 	try {
 		const { id } = req.params;
 
-		const credit = await Credit.findById(id);
+		const credit = await Credit.findById(id).populate(
+			'companyId',
+			'name phone'
+		);
 		if (!credit) {
 			return res.status(404).json({ error: 'Credit not found' });
 		}
@@ -368,10 +371,25 @@ export const getCredit = async (req, res) => {
 
 		const invoice = invoiceAggregation[0];
 
+		// Company the materials were supplied to. Deposits carry no companyId,
+		// so fall back to the one on the invoice's credits.
+		let company = credit.companyId || null;
+		if (!company) {
+			const invoiceCompanyId = invoice?.credits?.find(
+				(c) => c.companyId
+			)?.companyId;
+			if (invoiceCompanyId) {
+				company = await Customer.findById(invoiceCompanyId).select(
+					'name phone'
+				);
+			}
+		}
+
 		return res.status(200).json({
 			credit,
 			creditor,
 			creditMonth,
+			company,
 			invoice,
 		});
 	} catch (error) {
