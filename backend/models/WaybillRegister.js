@@ -10,6 +10,13 @@ const WaybillRegisterSchema = new mongoose.Schema(
 		vehicle: {
 			type: String,
 		},
+		// Company (Customer) this waybill belongs to
+		companyId: {
+			type: mongoose.Schema.Types.ObjectId,
+			ref: 'Customer',
+			default: null,
+			index: true,
+		},
 		note: {
 			type: String,
 		},

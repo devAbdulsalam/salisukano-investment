@@ -1,4 +1,12 @@
+import mongoose from 'mongoose';
 import WaybillRegister from '../models/WaybillRegister.js';
+import Waybill from '../models/Waybill.js';
+
+// Normalise a companyId coming from a form: '' / 'null' / invalid -> null
+export const normalizeCompanyId = (value) => {
+	if (!value || value === 'null') return null;
+	return mongoose.Types.ObjectId.isValid(value) ? value : null;
+};
 
 /**
  * @desc    Create Waybill
@@ -15,6 +23,7 @@ export const createWaybill = async (req, res) => {
 			date,
 			note,
 			bundle,
+			companyId,
 		} = req.body;
 
 		// Calculate gross automatically
@@ -30,6 +39,7 @@ export const createWaybill = async (req, res) => {
 			date,
 			note,
 			bundle,
+			companyId: normalizeCompanyId(companyId),
 		});
 
 		res.status(201).json({
@@ -51,13 +61,23 @@ export const createWaybill = async (req, res) => {
  */
 export const getWaybills = async (req, res) => {
 	try {
-		const { page = 1, limit, name, from, to } = req.query;
+		const { page = 1, limit, name, from, to, companyId } = req.query;
 
 		const filter = {};
 
 		// Filter by name
 		if (name) {
 			filter.name = { $regex: name, $options: 'i' };
+		}
+
+		// Filter by company
+		if (companyId) {
+			if (!mongoose.Types.ObjectId.isValid(companyId)) {
+				return res
+					.status(400)
+					.json({ success: false, message: 'Invalid company id' });
+			}
+			filter.companyId = companyId;
 		}
 
 		// Filter by date range
@@ -68,20 +88,84 @@ export const getWaybills = async (req, res) => {
 			};
 		}
 
-		const waybills = await WaybillRegister.find(filter)
-			.sort({ createdAt: -1 })
-			.skip((page - 1) * limit)
-			.limit(Number(limit));
+		let query = WaybillRegister.find(filter)
+			.populate('companyId', 'name')
+			.sort({ date: -1, createdAt: -1 });
 
-		const total = await WaybillRegister.countDocuments(filter);
+		// Paginate only when a limit is supplied; otherwise return everything
+		const perPage = Number(limit);
+		if (perPage > 0) {
+			query = query.skip((Number(page) - 1) * perPage).limit(perPage);
+		}
+
+		const [waybills, total] = await Promise.all([
+			query,
+			WaybillRegister.countDocuments(filter),
+		]);
 
 		res.status(200).json({
 			success: true,
 			total,
 			page: Number(page),
-			pages: Math.ceil(total / limit),
+			pages: perPage > 0 ? Math.ceil(total / perPage) : 1,
 			data: waybills,
 		});
+	} catch (error) {
+		res.status(500).json({
+			success: false,
+			message: error.message,
+		});
+	}
+};
+
+/**
+ * @desc    Per-company summary of register waybills and invoices
+ * @route   GET /waybill-registers/companies
+ */
+export const getCompanyWaybillSummary = async (req, res) => {
+	try {
+		const [registerStats, invoiceStats] = await Promise.all([
+			WaybillRegister.aggregate([
+				{ $match: { companyId: { $ne: null } } },
+				{
+					$group: {
+						_id: '$companyId',
+						waybills: { $sum: 1 },
+						gross: { $sum: '$gross' },
+						net: { $sum: '$net' },
+						lastDate: { $max: '$date' },
+					},
+				},
+			]),
+			Waybill.aggregate([
+				{ $match: { companyId: { $ne: null } } },
+				{
+					$group: {
+						_id: '$companyId',
+						invoices: { $sum: 1 },
+						amount: { $sum: '$total' },
+						lastDate: { $max: '$date' },
+					},
+				},
+			]),
+		]);
+
+		const summary = {};
+		registerStats.forEach(({ _id, ...rest }) => {
+			summary[_id.toString()] = { ...rest };
+		});
+		invoiceStats.forEach(({ _id, lastDate, ...rest }) => {
+			const key = _id.toString();
+			const prev = summary[key] || {};
+			summary[key] = {
+				...prev,
+				...rest,
+				lastDate:
+					prev.lastDate && prev.lastDate > lastDate ? prev.lastDate : lastDate,
+			};
+		});
+
+		res.status(200).json({ success: true, data: summary });
 	} catch (error) {
 		res.status(500).json({
 			success: false,
@@ -132,7 +216,10 @@ export const getMonthlyWaybills = async (req, res) => {
  */
 export const getWaybill = async (req, res) => {
 	try {
-		const waybill = await WaybillRegister.findById(req.params.id);
+		const waybill = await WaybillRegister.findById(req.params.id).populate(
+			'companyId',
+			'name',
+		);
 
 		if (!waybill) {
 			return res.status(404).json({
@@ -171,6 +258,9 @@ export const updateWaybill = async (req, res) => {
 
 		// Apply all provided fields; net is recalculated by the pre-save hook
 		Object.assign(waybill, req.body);
+		if ('companyId' in req.body) {
+			waybill.companyId = normalizeCompanyId(req.body.companyId);
+		}
 
 		await waybill.save(); // pre-save hook recalculates net = gross - tare - dust
 

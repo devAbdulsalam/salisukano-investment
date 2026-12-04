@@ -1,5 +1,7 @@
 // controllers/waybillController.js
+import mongoose from 'mongoose';
 import Waybill from '../models/Waybill.js';
+import { normalizeCompanyId } from './waybillregister.js';
 
 // @desc    Create a new waybill
 // @route   POST /api/waybills
@@ -17,6 +19,7 @@ export const createWaybill = async (req, res) => {
 			date,
 			note,
 			company = null,
+			companyId,
 		} = req.body;
 
 		// Basic validation
@@ -35,6 +38,7 @@ export const createWaybill = async (req, res) => {
 			total: total || 0,
 			date: date || Date.now(),
 			company,
+			companyId: normalizeCompanyId(companyId),
 		});
 
 		const savedWaybill = await waybill.save();
@@ -50,11 +54,17 @@ export const createWaybill = async (req, res) => {
 // @access  Private
 export const getWaybills = async (req, res) => {
 	try {
-		const { company } = req.query;
+		const { company, companyId } = req.query;
 
 		let filter;
 
-		if (company) {
+		if (companyId) {
+			// fetch every invoice (any brand) issued to a specific company
+			if (!mongoose.Types.ObjectId.isValid(companyId)) {
+				return res.status(400).json({ message: 'Invalid company id' });
+			}
+			filter = { companyId };
+		} else if (company) {
 			// fetch waybills for a specific company
 			filter = { company };
 		} else {
@@ -64,7 +74,9 @@ export const getWaybills = async (req, res) => {
 			};
 		}
 
-		const waybills = await Waybill.find(filter).sort({
+		const waybills = await Waybill.find(filter)
+			.populate('companyId', 'name')
+			.sort({
 			createdAt: -1,
 		});
 
@@ -126,6 +138,9 @@ export const updateWaybill = async (req, res) => {
 		waybill.total = total !== undefined ? total : waybill.total;
 		waybill.date = date || waybill.date;
 		waybill.note = note || waybill.note;
+		if ('companyId' in req.body) {
+			waybill.companyId = normalizeCompanyId(req.body.companyId);
+		}
 
 		const updatedWaybill = await waybill.save();
 		res.status(200).json(updatedWaybill);

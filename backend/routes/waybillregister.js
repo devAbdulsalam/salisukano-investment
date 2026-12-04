@@ -6,6 +6,7 @@ import {
 	updateWaybill,
 	deleteWaybill,
 	getMonthlyWaybills,
+	getCompanyWaybillSummary,
 } from '../controllers/waybillregister.js';
 
 const router = express.Router();
@@ -13,6 +14,7 @@ const router = express.Router();
 router.post('/', createWaybill);
 router.get('/', getWaybills);
 router.get('/monthly', getMonthlyWaybills);
+router.get('/companies', getCompanyWaybillSummary);
 router.get('/:id', getWaybill);
 router.put('/:id', updateWaybill);
 router.delete('/:id', deleteWaybill);

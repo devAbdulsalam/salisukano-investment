@@ -19,9 +19,17 @@ const WaybillSchema = new mongoose.Schema(
 		vehicle: {
 			type: String,
 		},
+		// Invoice brand: null = SKIL, 'vtc', 'mikiya'
 		company: {
 			type: String,
 			default: null,
+		},
+		// Company (Customer) the invoice was issued to
+		companyId: {
+			type: mongoose.Schema.Types.ObjectId,
+			ref: 'Customer',
+			default: null,
+			index: true,
 		},
 		note: {
 			type: String,
