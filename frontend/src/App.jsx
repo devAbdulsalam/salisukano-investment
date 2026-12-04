@@ -49,6 +49,8 @@ import Shareholders from './pages/Shareholders';
 import Shareholder from './pages/Shareholder';
 import Dividends from './pages/Dividends';
 import MonthlyWaybill from './pages/MonthlyWaybill';
+import RegisterCompanies from './pages/RegisterCompanies';
+import RegisterCompany from './pages/RegisterCompany';
 import MonthlyExpenses from './pages/MonthlyExpenses';
 import DividendRatesPage from './pages/DividendRatesPage';
 import AddShareholders from './pages/AddShareholders';
@@ -138,6 +140,11 @@ function App() {
 							<Route path="/settings" element={<Settings />} />
 							<Route path="/users" element={<Users />} />
 							<Route path="/monthly-waybills" element={<MonthlyWaybill />} />
+							<Route path="/register/companies" element={<RegisterCompanies />} />
+							<Route
+								path="/register/companies/:companyId"
+								element={<RegisterCompany />}
+							/>
 							<Route path="/monthly-expenses" element={<MonthlyExpenses />} />
 							<Route path="/waybills" element={<Waybills />} />
 							<Route path="/waybill" element={<Waybill />} />

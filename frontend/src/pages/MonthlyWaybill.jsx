@@ -42,12 +42,20 @@ const MonthlyWaybill = () => {
 				<h1 className="text-xl md:text-3xl font-bold text-gray-800">
 					Register
 				</h1>
-				<button
-					onClick={() => navigate('/waybill')}
-					className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-				>
-					Register
-				</button>
+				<div className="flex gap-2">
+					<button
+						onClick={() => navigate('/register/companies')}
+						className="px-4 py-2 bg-white border border-blue-600 text-blue-600 rounded-md hover:bg-blue-50 transition-colors"
+					>
+						By Company
+					</button>
+					<button
+						onClick={() => navigate('/waybill')}
+						className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+					>
+						Register
+					</button>
+				</div>
 			</div>
 
 			{/* Summary Cards */}

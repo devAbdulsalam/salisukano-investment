@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useContext } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import logo from '../assets/logo.png';
 import seal from '../assets/seal.png';
@@ -12,6 +12,8 @@ import getError from '../hooks/getError';
 import Loader from '../components/Loader';
 import { fetchRegisteredWaybill, fetchCustomers } from '../hooks/axiosApis';
 import AuthContext from '../context/authContext';
+import CompanySelect from '../components/CompanySelect';
+import useCompanyName from '../hooks/useCompanyName';
 import { toInputDateWat, todayInputWat } from '../utils/watDate';
 
 // Helper: generate a unique filename suffix
@@ -24,6 +26,7 @@ const Waybill = () => {
 	const queryClient = useQueryClient();
 	const apiUrl = import.meta.env.VITE_API_URL;
 	const isEdit = Boolean(id);
+	const [searchParams] = useSearchParams();
 	const { user } = useContext(AuthContext);
 	// Fetch invoice data if editing
 	const { data: fetchedData, isLoading: isFetching } = useQuery({
@@ -45,7 +48,10 @@ const Waybill = () => {
 		dust: 0,
 		date: todayInputWat(), // YYYY-MM-DD for input[type=date]
 		note: '',
+		companyId: searchParams.get('companyId') || '',
 	});
+
+	const companyName = useCompanyName(formData.companyId);
 
 	// Load logo as base64
 	useEffect(() => {
@@ -96,6 +102,7 @@ const Waybill = () => {
 			setFormData({
 				name: fetchedData.name || '',
 				note: fetchedData.note || '',
+				companyId: fetchedData.companyId?._id || fetchedData.companyId || '',
 				vehicle: fetchedData.vehicle || '',
 				tare: fetchedData.tare || 0,
 				gross: fetchedData.gross || 0,
@@ -314,6 +321,17 @@ const Waybill = () => {
 			doc.setFont('helvetica', 'normal');
 			doc.text(formData.vehicle || '-', 55, startY);
 
+			if (companyName) {
+				doc.setFont('helvetica', 'bold');
+				doc.text('Company:', pageWidth - 90, startY);
+				doc.setFont('helvetica', 'normal');
+				doc.text(
+					doc.splitTextToSize(companyName, 48)[0],
+					pageWidth - 70,
+					startY,
+				);
+			}
+
 			// doc.setFont('helvetica', 'bold');
 			// doc.text('Bundle:', pageWidth - 90, startY);
 			// doc.setFont('helvetica', 'normal');
@@ -510,6 +528,17 @@ const Waybill = () => {
 									setFormData({ ...formData, date: e.target.value })
 								}
 								className="input w-full h-[44px] rounded-md border border-gray6 px-2 text-base"
+							/>
+						</div>
+					</div>
+					<div className="md:flex justify-between mb-2 gap-3">
+						<div className="flex flex-col justify-between items-start w-full">
+							<strong style={{ whiteSpace: 'nowrap' }}>Company:</strong>
+							<CompanySelect
+								value={formData.companyId}
+								onChange={(companyId) =>
+									setFormData((prev) => ({ ...prev, companyId }))
+								}
 							/>
 						</div>
 					</div>

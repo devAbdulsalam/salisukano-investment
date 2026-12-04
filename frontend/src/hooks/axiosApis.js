@@ -1006,3 +1006,29 @@ export const deleteAdvanceTransaction = async ({ token, id, transactionId }) => 
 		throw error;
 	}
 };
+
+// ---- Register: waybills grouped by company ----
+export const fetchCompanyWaybillSummary = async (user) => {
+	const config = { headers: { Authorization: `Bearer ${user?.token}` } };
+	const { data } = await axios.get(
+		`${apiUrl}/waybill-registers/companies`,
+		config,
+	);
+	return data?.data || {};
+};
+export const fetchCompanyRegisteredWaybills = async (user, companyId) => {
+	const config = { headers: { Authorization: `Bearer ${user?.token}` } };
+	const { data } = await axios.get(
+		`${apiUrl}/waybill-registers?companyId=${companyId}`,
+		config,
+	);
+	return data?.data || [];
+};
+export const fetchCompanyInvoices = async (user, companyId) => {
+	const config = { headers: { Authorization: `Bearer ${user?.token}` } };
+	const { data } = await axios.get(
+		`${apiUrl}/waybills?companyId=${companyId}`,
+		config,
+	);
+	return Array.isArray(data) ? data : [];
+};

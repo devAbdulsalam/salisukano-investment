@@ -312,6 +312,7 @@ const InvoicesPage = () => {
 			const filledRows = filteredAndSortedWaybills.map((item, index) => [
 				index + 1,
 				item.name,
+				item.companyId?.name || '-',
 				item.date ? toInputDateWat(item.date) : '',
 				item.vehicle || '',
 				item?.gross?.toLocaleString() || '',
@@ -326,6 +327,7 @@ const InvoicesPage = () => {
 					[
 						'S/N',
 						'Name',
+						'Company',
 						'Date',
 						'Vehicle',
 						'Gross (KG)',
@@ -338,8 +340,8 @@ const InvoicesPage = () => {
 				theme: 'grid',
 				margin: { top: 50, bottom: 20 },
 				styles: {
-					fontSize: 9,
-					cellPadding: 3,
+					fontSize: 8,
+					cellPadding: 2.5,
 					lineColor: [0, 0, 0],
 					lineWidth: 0.3,
 				},
@@ -350,14 +352,15 @@ const InvoicesPage = () => {
 					lineWidth: 0.5,
 				},
 				columnStyles: {
-					0: { cellWidth: 12, halign: 'center' },
+					0: { cellWidth: 10, halign: 'center' },
 					1: { cellWidth: 'auto' },
-					2: { cellWidth: 24, halign: 'left' },
-					3: { cellWidth: 26, halign: 'left' },
-					4: { cellWidth: 24, halign: 'right' },
-					5: { cellWidth: 24, halign: 'right' },
-					6: { cellWidth: 24, halign: 'right' },
-					7: { cellWidth: 24, halign: 'right' },
+					2: { cellWidth: 'auto' },
+					3: { cellWidth: 20, halign: 'left' },
+					4: { cellWidth: 22, halign: 'left' },
+					5: { cellWidth: 20, halign: 'right' },
+					6: { cellWidth: 20, halign: 'right' },
+					7: { cellWidth: 20, halign: 'right' },
+					8: { cellWidth: 20, halign: 'right' },
 				},
 				didDrawPage: function (data) {
 					// Draw background and header on subsequent pages
@@ -543,6 +546,16 @@ const InvoicesPage = () => {
 			doc.text('Vehicle No:', 20, y);
 			doc.setFont('helvetica', 'normal');
 			doc.text(formData.vehicle || '-', 55, y);
+			if (formData.companyId?.name) {
+				doc.setFont('helvetica', 'bold');
+				doc.text('Company:', pageWidth - 90, y);
+				doc.setFont('helvetica', 'normal');
+				doc.text(
+					doc.splitTextToSize(formData.companyId.name, 48)[0],
+					pageWidth - 70,
+					y,
+				);
+			}
 			y += gap;
 
 			doc.setFont('helvetica', 'bold');

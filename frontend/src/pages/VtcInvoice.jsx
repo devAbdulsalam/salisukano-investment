@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useContext } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import jsPDF from 'jspdf';
 import { Phone, Plus, Trash2 } from 'lucide-react';
@@ -15,6 +15,8 @@ import mikiyaLogo from '../assets/mikiya-logo.png';
 import mikiyaSeal from '../assets/mikiya-seal.png';
 import phone from '../assets/call.png';
 import AuthContext from '../context/authContext';
+import CompanySelect from '../components/CompanySelect';
+import useCompanyName from '../hooks/useCompanyName';
 import { toInputDateWat, todayInputWat } from '../utils/watDate';
 
 // Helper: generate a unique filename suffix
@@ -130,6 +132,7 @@ const VtcInvoice = ({ company = 'vtc' }) => {
 	const queryClient = useQueryClient();
 	const apiUrl = import.meta.env.VITE_API_URL;
 	const isEdit = Boolean(id);
+	const [searchParams] = useSearchParams();
 	const { user } = useContext(AuthContext);
 	const isMikiya = company === 'mikiya';
 	const brand = isMikiya
@@ -165,7 +168,7 @@ const VtcInvoice = ({ company = 'vtc' }) => {
 				accent: '#111827',
 				accentDark: '#111827',
 				footerName: 'V.T.C. Limited',
-				listPath: '/register-invoices',
+				listPath: '/vtc-invoices',
 			};
 	const [loading, setLoading] = useState(false);
 	const [logoBase64, setLogoBase64] = useState('');
@@ -186,8 +189,11 @@ const VtcInvoice = ({ company = 'vtc' }) => {
 		date: todayInputWat(), // YYYY-MM-DD for input[type=date]
 		timeIn: TIME_SLOTS[0],
 		timeOut: TIME_SLOTS[1],
+		companyId: searchParams.get('companyId') || '',
 		company,
 	});
+
+	const companyName = useCompanyName(formData.companyId);
 
 	// Items state
 	const [items, setItems] = useState([
@@ -219,6 +225,7 @@ const VtcInvoice = ({ company = 'vtc' }) => {
 					: '',
 				timeIn: fetchedData.timeIn || TIME_SLOTS[0],
 				timeOut: fetchedData.timeOut || TIME_SLOTS[0],
+				companyId: fetchedData.companyId?._id || fetchedData.companyId || '',
 				company: fetchedData.company || company,
 			});
 			if (fetchedData.items && fetchedData.items.length) {
@@ -515,6 +522,19 @@ const VtcInvoice = ({ company = 'vtc' }) => {
 			doc.text(formData.destination || '-', 45, infoY);
 			doc.text(formData.timeOut || '-', pageWidth - 80, infoY);
 
+			// Company (only when one is selected)
+			if (companyName) {
+				infoY += 8;
+				doc.setFont('helvetica', 'bold');
+				doc.text('Company:', 14, infoY);
+				doc.setFont('helvetica', 'normal');
+				doc.text(
+					doc.splitTextToSize(companyName, pageWidth - 60)[0],
+					45,
+					infoY,
+				);
+			}
+
 			// doc.setLineWidth(0.4);
 			// doc.line(14, infoY + 5, pageWidth - 14, infoY + 5);
 
@@ -791,6 +811,22 @@ const VtcInvoice = ({ company = 'vtc' }) => {
 								}
 								className="input w-full h-[44px] rounded-md border border-gray6 px-2 text-xs md:ml-1"
 							/>
+						</div>
+					</div>
+
+					<div className="md:flex justify-between mb-2 gap-3">
+						<div className="flex-1 md:flex justify-between items-center gap-1">
+							<strong style={{ whiteSpace: 'nowrap' }} className="text-xs">
+								COMPANY:
+							</strong>
+							<div className="w-full md:ml-1">
+								<CompanySelect
+									value={formData.companyId}
+									onChange={(companyId) =>
+										setFormData((prev) => ({ ...prev, companyId }))
+									}
+								/>
+							</div>
 						</div>
 					</div>
 
