@@ -93,7 +93,7 @@ const Transaction = () => {
 								onClick={handelAddModal}
 							>
 								<FaPlus />
-								New Account
+								New Month
 							</MenuItem>
 							<MenuItem
 								as="button"
@@ -108,14 +108,14 @@ const Transaction = () => {
 								className="pl-3 py-2 px-2  flex w-full justify-start items-center gap-1 rounded text-sm  text-gray-700 hover:bg-blue-100 font-normal"
 								onClick={() => navigate(`/advance/${id}`)}
 							>
-								<Wallet className="h-4 w-4" /> Advance Account
+								<Wallet className="h-4 w-4" /> Advance
 							</MenuItem>
 							<MenuItem
 								as="button"
 								className="pl-3 py-2 px-2  flex w-full justify-start items-center gap-1 rounded text-sm  text-gray-700 hover:bg-blue-100 font-normal"
 								onClick={() => navigate(`/analysis/${id}`)}
 							>
-								<ChartSpline className="h-4 w-4" /> Analysis
+								<ChartSpline className="h-4 w-4" /> Reconciliation
 							</MenuItem>
 						</MenuItems>
 					</Menu>
