@@ -79,8 +79,9 @@ const Transaction = () => {
 					</div>
 					<Menu as="div" className="relative ml-1">
 						<div>
-							<MenuButton className="pl-3 py-2 px-2  flex w-full justify-start items-center gap-1 rounded text-sm  text-white bg-blue-500 hover:bg-blue-400 font-normal">
+							<MenuButton className="pl-3 py-2 px-2  flex w-full justify-start items-center gap-1 rounded text-sm  text-white bg-blue-500 hover:bg-blue-400 font-normal pr-3 whitespace-nowrap">
 								<IoMdOptions />
+								<span>Options</span>
 							</MenuButton>
 						</div>
 						<MenuItems

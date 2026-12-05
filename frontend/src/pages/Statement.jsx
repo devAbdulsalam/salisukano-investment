@@ -17,6 +17,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import getError from '../hooks/getError.js';
 import { getWatMonth, nowWat } from '../utils/watDate';
+import { drawCompanyAddress } from '../utils/letterhead';
 /* ─────────────────────────────────────────── */
 /* Constants                                   */
 /* ─────────────────────────────────────────── */
@@ -338,19 +339,7 @@ const FinancialStatement = () => {
 
 				currentDoc.setFontSize(10);
 				currentDoc.setFont('helvetica', 'normal');
-				currentDoc.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pageWidth / 2,
-					24,
-					{ align: 'center' },
-				);
-
-				currentDoc.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pageWidth / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(currentDoc, pageWidth / 2);
 				// Phone Numbers
 				const phoneX = pageWidth - 14;
 

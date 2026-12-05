@@ -32,6 +32,7 @@ import autoTable from 'jspdf-autotable';
 import logo from '../assets/logo.png';
 import seal from '../assets/seal.png';
 import phone from '../assets/call.png';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 const currency = (v) =>
 	Number(v || 0).toLocaleString(undefined, {
@@ -161,18 +162,7 @@ const Asset = () => {
 				});
 				d.setFont('helvetica', 'normal');
 				d.setFontSize(9);
-				d.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pw / 2,
-					24,
-					{ align: 'center' },
-				);
-				d.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pw / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(d, pw / 2);
 				const phoneX = pw - 14;
 				d.text('08023239018', pw - 14, 22, { align: 'right' });
 				d.text('08067237273', pw - 14, 26, { align: 'right' });

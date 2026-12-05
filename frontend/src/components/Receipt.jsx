@@ -47,7 +47,7 @@ const Receipt = ({
 										</div>
 										<div className="mt-3">
 											<h2 className="text-center text-sm font-bold uppercase">
-												Salisu Kano Investment Limited
+												Salisu Kano International Limited
 											</h2>
 											<p className="text-sm font-normal text-[#637381]">
 												Block P5, No.: 1-3 Dalar Gyada Market.

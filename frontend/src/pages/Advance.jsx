@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import AuthContext from '../context/authContext.jsx';
@@ -11,12 +11,21 @@ import { IoMdOptions } from 'react-icons/io';
 import { FaPlus, FaMinus } from 'react-icons/fa6';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useDownloadExcel } from 'react-export-table-to-excel';
-import { formatDateWat } from '../utils/watDate';
+import {
+	formatDateWat,
+	toInputDateWat,
+	todayInputWat,
+} from '../utils/watDate';
 import AdvanceCreditModal from '../components/modals/AdvanceCreditModal.jsx';
 import AdvanceDebitModal from '../components/modals/AdvanceDebitModal.jsx';
 import AdvanceEditModal from '../components/modals/AdvanceEditModal.jsx';
 import AdvanceDeleteModal from '../components/modals/AdvanceDeleteModal.jsx';
-import { PencilLine, Trash2, Eye } from 'lucide-react';
+import { PencilLine, Trash2, Eye, FileDown } from 'lucide-react';
+import logoPng from '../assets/logo.png';
+import sealPng from '../assets/seal.png';
+import loadImageAsBase64 from '../hooks/loadImageAsBase64.js';
+import loadImageScaled from '../hooks/loadImageScaled.js';
+import { buildAdvancePdf, advancePdfFileName } from '../utils/advancePdf';
 
 const Advance = () => {
 	const { user } = useContext(AuthContext);
@@ -43,7 +52,10 @@ const Advance = () => {
 		}
 	}, [error]);
 
-	const transactions = data?.account?.transactions ?? [];
+	const transactions = useMemo(
+		() => data?.account?.transactions ?? [],
+		[data],
+	);
 	const balance = data?.account?.balance ?? 0;
 	const customer = data?.customer;
 
@@ -52,11 +64,114 @@ const Advance = () => {
 		(a, b) => new Date(a.date) - new Date(b.date),
 	);
 
+	// ── Period filter: all | month | year | range (WAT calendar days) ──
+	const today = todayInputWat();
+	const [filterMode, setFilterMode] = useState('all');
+	const [month, setMonth] = useState(today.slice(0, 7)); // yyyy-MM
+	const [year, setYear] = useState(today.slice(0, 4)); // yyyy
+	const [startDate, setStartDate] = useState(`${today.slice(0, 7)}-01`);
+	const [endDate, setEndDate] = useState(today);
+
+	const years = useMemo(() => {
+		const set = new Set([today.slice(0, 4)]);
+		transactions.forEach((t) => {
+			const d = toInputDateWat(t.date);
+			if (d) set.add(d.slice(0, 4));
+		});
+		return [...set].sort().reverse();
+	}, [transactions, today]);
+
+	// Inclusive yyyy-MM-dd bounds + a human label for the active filter
+	const period = useMemo(() => {
+		if (filterMode === 'month' && month) {
+			const [y, m] = month.split('-');
+			return {
+				from: `${month}-01`,
+				to: `${month}-31`,
+				label: formatDateWat(new Date(Number(y), Number(m) - 1, 15), 'MMMM yyyy'),
+				suffix: month,
+			};
+		}
+		if (filterMode === 'year' && year) {
+			return { from: `${year}-01-01`, to: `${year}-12-31`, label: `Year ${year}`, suffix: year };
+		}
+		if (filterMode === 'range' && (startDate || endDate)) {
+			const from = startDate || '0000-01-01';
+			const to = endDate || '9999-12-31';
+			const fmt = (d) => formatDateWat(`${d}T12:00:00`, 'd MMM yyyy');
+			return {
+				from,
+				to,
+				label: `${startDate ? fmt(startDate) : 'Start'} - ${endDate ? fmt(endDate) : 'Today'}`,
+				suffix: `${startDate || 'start'}_to_${endDate || 'today'}`,
+			};
+		}
+		return null;
+	}, [filterMode, month, year, startDate, endDate]);
+
+	const rangeInvalid =
+		filterMode === 'range' && startDate && endDate && startDate > endDate;
+
+	// Transactions in the period, with opening (carried forward) and closing balances
+	const { visible, opening, closing } = useMemo(() => {
+		if (!period) return { visible: sorted, opening: 0, closing: balance };
+		const day = (t) => toInputDateWat(t.date);
+		const before = sorted.filter((t) => day(t) < period.from);
+		const inside = sorted.filter((t) => {
+			const d = day(t);
+			return d >= period.from && d <= period.to;
+		});
+		const openingBal = before.length ? Number(before[before.length - 1].balance) || 0 : 0;
+		const closingBal = inside.length
+			? Number(inside[inside.length - 1].balance) || 0
+			: openingBal;
+		return { visible: inside, opening: openingBal, closing: closingBal };
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [period, transactions, balance]);
+
+	const totalDebit = visible.reduce((s, t) => s + (Number(t.debit) || 0), 0);
+	const totalCredit = visible.reduce((s, t) => s + (Number(t.credit) || 0), 0);
+
 	const { onDownload } = useDownloadExcel({
 		currentTableRef: tableRef.current,
 		filename: `${customer?.name || 'advance'} advance account`,
 		sheet: 'Advance',
 	});
+
+	const [pdfLoading, setPdfLoading] = useState(false);
+	const handleDownloadPdf = async () => {
+		if (rangeInvalid) {
+			toast.error('Start date must be before end date');
+			return;
+		}
+		if (!visible.length) {
+			toast.error(
+				period ? `No transactions in ${period.label}` : 'No transactions to export',
+			);
+			return;
+		}
+		setPdfLoading(true);
+		try {
+			const [logo, seal] = await Promise.all([
+				loadImageAsBase64(logoPng).catch(() => ''),
+				loadImageScaled(sealPng, 600),
+			]);
+			const doc = buildAdvancePdf({
+				customer,
+				transactions: visible,
+				balance: closing,
+				logo,
+				seal,
+				period: period ? { label: period.label, opening } : undefined,
+			});
+			doc.save(advancePdfFileName(customer, period?.suffix));
+		} catch (err) {
+			console.error(err);
+			toast.error('Failed to generate PDF');
+		} finally {
+			setPdfLoading(false);
+		}
+	};
 
 	const openEdit = (tx) => {
 		setSelectedTx(tx);
@@ -107,8 +222,9 @@ const Advance = () => {
 
 					{/* ── Options menu ── */}
 					<Menu as="div" className="relative ml-1">
-						<MenuButton className="pl-3 py-2 px-2 flex items-center gap-1 rounded text-sm text-white bg-blue-500 hover:bg-blue-400 font-normal">
+						<MenuButton className="pl-3 py-2 px-2 flex items-center gap-1 rounded text-sm text-white bg-blue-500 hover:bg-blue-400 font-normal pr-3 whitespace-nowrap">
 							<IoMdOptions />
+							<span>Options</span>
 						</MenuButton>
 						<MenuItems
 							transition
@@ -137,6 +253,15 @@ const Advance = () => {
 							>
 								<SiMicrosoftexcel className="text-green-600" />
 								Export Excel
+							</MenuItem>
+							<MenuItem
+								as="button"
+								disabled={pdfLoading}
+								className="pl-3 py-2 px-2 flex w-full items-center gap-2 rounded text-sm text-gray-700 hover:bg-blue-100 font-normal disabled:opacity-50"
+								onClick={handleDownloadPdf}
+							>
+								<FileDown size={16} className="text-blue-600" />
+								{pdfLoading ? 'Generating...' : 'Download PDF'}
 							</MenuItem>
 						</MenuItems>
 					</Menu>
@@ -192,6 +317,118 @@ const Advance = () => {
 					</div>
 				</div>
 
+
+				{/* ── Period filter ── */}
+				<div className="bg-white rounded-xl border border-[#E7E7E7] p-4 flex flex-wrap items-end gap-3">
+					<div>
+						<p className="text-xs font-medium text-gray-500 mb-1">Show</p>
+						<div className="flex rounded-lg border border-gray-200 overflow-hidden text-sm">
+							{[
+								['all', 'All'],
+								['month', 'Monthly'],
+								['year', 'Yearly'],
+								['range', 'Date range'],
+							].map(([key, label]) => (
+								<button
+									key={key}
+									onClick={() => setFilterMode(key)}
+									className={`px-3 py-2 ${
+										filterMode === key
+											? 'bg-blue-500 text-white'
+											: 'bg-white text-gray-700 hover:bg-gray-50'
+									}`}
+								>
+									{label}
+								</button>
+							))}
+						</div>
+					</div>
+					{filterMode === 'month' && (
+						<div>
+							<p className="text-xs font-medium text-gray-500 mb-1">Month</p>
+							<input
+								type="month"
+								value={month}
+								onChange={(e) => setMonth(e.target.value)}
+								className="h-[38px] rounded-md border border-gray-200 px-2 text-sm"
+							/>
+						</div>
+					)}
+					{filterMode === 'year' && (
+						<div>
+							<p className="text-xs font-medium text-gray-500 mb-1">Year</p>
+							<select
+								value={year}
+								onChange={(e) => setYear(e.target.value)}
+								className="h-[38px] rounded-md border border-gray-200 px-2 text-sm bg-white"
+							>
+								{years.map((y) => (
+									<option key={y} value={y}>
+										{y}
+									</option>
+								))}
+							</select>
+						</div>
+					)}
+					{filterMode === 'range' && (
+						<>
+							<div>
+								<p className="text-xs font-medium text-gray-500 mb-1">From</p>
+								<input
+									type="date"
+									value={startDate}
+									max={endDate || undefined}
+									onChange={(e) => setStartDate(e.target.value)}
+									className="h-[38px] rounded-md border border-gray-200 px-2 text-sm"
+								/>
+							</div>
+							<div>
+								<p className="text-xs font-medium text-gray-500 mb-1">To</p>
+								<input
+									type="date"
+									value={endDate}
+									min={startDate || undefined}
+									onChange={(e) => setEndDate(e.target.value)}
+									className="h-[38px] rounded-md border border-gray-200 px-2 text-sm"
+								/>
+							</div>
+						</>
+					)}
+					<button
+						onClick={handleDownloadPdf}
+						disabled={pdfLoading || rangeInvalid}
+						className="h-[38px] flex items-center gap-2 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50"
+					>
+						<FileDown size={16} />
+						{pdfLoading ? 'Generating...' : 'Download PDF'}
+					</button>
+					{period && (
+						<div className="w-full flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600 pt-1">
+							<span>
+								<strong className="text-gray-800">{period.label}</strong> ·{' '}
+								{visible.length} entr{visible.length === 1 ? 'y' : 'ies'}
+							</span>
+							<span>
+								Opening:{' '}
+								<strong className={opening < 0 ? 'text-red-500' : 'text-gray-800'}>
+									₦ {opening.toLocaleString()}
+								</strong>
+							</span>
+							<span>
+								Closing:{' '}
+								<strong className={closing < 0 ? 'text-red-500' : 'text-gray-800'}>
+									₦ {closing.toLocaleString()}
+								</strong>
+							</span>
+						</div>
+					)}
+					{rangeInvalid && (
+						<p className="w-full text-sm text-red-500">
+							Start date must be before end date.
+						</p>
+					)}
+				</div>
+
 				{/* ── Ledger table ── */}
 				<div className="bg-white rounded-xl border border-[#E7E7E7] overflow-x-auto">
 					<table ref={tableRef} className="min-w-full text-sm text-left">
@@ -224,7 +461,17 @@ const Advance = () => {
 							</tr>
 						</thead>
 						<tbody className="divide-y divide-gray-100">
-							{sorted.length === 0 && (
+							{visible.length === 0 && period && (
+								<tr>
+									<td
+										colSpan={8}
+										className="px-4 py-10 text-center text-gray-400 text-sm"
+									>
+										No transactions in {period.label}.
+									</td>
+								</tr>
+							)}
+							{visible.length === 0 && !period && (
 								<tr>
 									<td
 										colSpan={8}
@@ -248,7 +495,26 @@ const Advance = () => {
 									</td>
 								</tr>
 							)}
-							{sorted.map((tx, index) => (
+							{period && visible.length > 0 && (
+								<tr className="bg-gray-50/70 italic text-gray-500">
+									<td className="px-4 py-2" />
+									<td className="px-4 py-2" colSpan={3}>
+										Opening balance brought forward
+									</td>
+									<td className="px-4 py-2" />
+									<td className="px-4 py-2" />
+									<td
+										className={`px-4 py-2 text-right font-semibold ${
+											opening < 0 ? 'text-red-500' : 'text-gray-700'
+										}`}
+									>
+										{opening < 0 ? '-' : ''}
+										{Math.abs(opening).toLocaleString()}
+									</td>
+									<td />
+								</tr>
+							)}
+							{visible.map((tx, index) => (
 								<>
 									<tr
 										key={tx._id}
@@ -386,28 +652,28 @@ const Advance = () => {
 								</>
 							))}
 						</tbody>
-						{sorted.length > 0 && (
+						{visible.length > 0 && (
 							<tfoot className="border-t-2 border-gray-200 bg-gray-50">
 								<tr>
 									<td
 										colSpan={4}
 										className="px-4 py-3 font-semibold text-gray-700"
 									>
-										Totals
+										{period ? `Totals (${period.label})` : 'Totals'}
 									</td>
 									<td className="px-4 py-3 text-right font-semibold text-red-500">
-										{sorted.reduce((s, t) => s + t.debit, 0).toLocaleString()}
+										{totalDebit.toLocaleString()}
 									</td>
 									<td className="px-4 py-3 text-right font-semibold text-green-600">
-										{sorted.reduce((s, t) => s + t.credit, 0).toLocaleString()}
+										{totalCredit.toLocaleString()}
 									</td>
 									<td
 										className={`px-4 py-3 text-right font-bold ${
-											balance < 0 ? 'text-red-500' : 'text-gray-800'
+											closing < 0 ? 'text-red-500' : 'text-gray-800'
 										}`}
 									>
-										{balance < 0 ? '-' : ''}
-										{Math.abs(balance).toLocaleString()}
+										{closing < 0 ? '-' : ''}
+										{Math.abs(closing).toLocaleString()}
 									</td>
 									<td />
 								</tr>

@@ -16,6 +16,7 @@ import AuthContext from '../context/authContext';
 import CompanySelect from '../components/CompanySelect';
 import useCompanyName from '../hooks/useCompanyName';
 import { toInputDateWat, todayInputWat } from '../utils/watDate';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 // Helper: generate a unique filename suffix
 const generateFileSuffix = () =>
@@ -402,19 +403,7 @@ const InvoiceRegister = () => {
 
 			doc.setFontSize(10);
 			doc.setFont('helvetica', 'normal');
-			doc.text(
-				"Scrap Materials' Suppliers and General Contractors",
-				pageWidth / 2,
-				24,
-				{ align: 'center' },
-			);
-
-			doc.text(
-				'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-				pageWidth / 2,
-				29,
-				{ align: 'center' },
-			);
+			drawCompanyAddress(doc, pageWidth / 2);
 
 			// Phone Numbers
 			const phoneX = pageWidth - 14;
@@ -694,15 +683,11 @@ const InvoiceRegister = () => {
 							<h2 style={{ margin: 0, fontSize: '25px', fontWeight: 'bold' }}>
 								SALISU KANO INTERNATIONAL LIMITED
 							</h2>
-							<p style={{ margin: 0 }}>
-								<strong>
-									Scrap Materials’ Suppliers and General Contractors
-								</strong>
-							</p>
-							<p style={{ margin: '5px 0' }}>
-								<strong>Address:</strong> No. 2 & 3 Block P, Dalar Gyade Market,
-								Kano State
-							</p>
+							<div style={{ margin: '5px 0' }}>
+								<p style={{ margin: 0 }}>Block P5, No.: 1-3 Dalar Gyada Market.</p>
+								<p style={{ margin: 0 }}>Opp. Hajj Camp. Traffic 🚥 By IBB Way,</p>
+								<p style={{ margin: 0 }}>Kano State - Nigeria.</p>
+							</div>
 							<div className="md:hidden flex items-center gap-1">
 								<Phone size={20} />
 								<p>08023239018, 08067237273</p>

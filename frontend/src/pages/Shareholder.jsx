@@ -25,6 +25,7 @@ import { months } from '../data.js';
 import TopupModal from '../components/modals/TopupModal.jsx';
 import ShareholderDividendModal from '../components/modals/ShareholderDividendModal.jsx';
 import NewYearFinModal from '../components/modals/NewYearFinModal.jsx';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 const currency = (amount) =>
 	Number(amount || 0).toLocaleString(undefined, {
@@ -252,19 +253,7 @@ const Shareholder = () => {
 
 				currentDoc.setFontSize(10);
 				currentDoc.setFont('helvetica', 'normal');
-				currentDoc.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pageWidth / 2,
-					24,
-					{ align: 'center' },
-				);
-
-				currentDoc.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pageWidth / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(currentDoc, pageWidth / 2);
 				// Phone Numbers
 				const phoneX = pageWidth - 14;
 

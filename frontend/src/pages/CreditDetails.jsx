@@ -157,8 +157,9 @@ const TransactionDetail = ({ openSideBar }) => {
 
 					<Menu as="div" className="relative ml-1">
 						<div>
-							<MenuButton className="pl-3 py-2 px-2  flex w-full justify-start items-center gap-1 rounded text-sm  text-gray-700 bg-blue-100 hover:bg-blue-200 font-normal">
+							<MenuButton className="pl-3 py-2 px-2  flex w-full justify-start items-center gap-1 rounded text-sm  text-gray-700 bg-blue-100 hover:bg-blue-200 font-normal pr-3 whitespace-nowrap">
 								<IoMdOptions />
+								<span>Options</span>
 							</MenuButton>
 						</div>
 						<MenuItems

@@ -11,6 +11,7 @@ import jsPDF from 'jspdf';
 import logo from '../assets/logo.png';
 import seal from '../assets/seal.png';
 import callIcon from '../assets/call.png';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 const ReconciliationPreview = () => {
 	const { id: customerId, reconId } = useParams();
@@ -95,18 +96,7 @@ const ReconciliationPreview = () => {
 
 			doc.setFont('helvetica', 'normal');
 			doc.setFontSize(9);
-			doc.text(
-				"Scrap Materials' Suppliers and General Contractors",
-				pageWidth / 2,
-				24,
-				{ align: 'center' }
-			);
-			doc.text(
-				'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-				pageWidth / 2,
-				29,
-				{ align: 'center' }
-			);
+			drawCompanyAddress(doc, pageWidth / 2);
 
 			// Phone icon + numbers top-right
 			const phoneX = pageWidth - 14;
@@ -301,13 +291,11 @@ const ReconciliationPreview = () => {
 						<h2 className="font-bold text-xl uppercase">
 							Salisu Kano International Limited
 						</h2>
-						<p className="font-semibold text-sm">
-							Scrap Materials&apos; Suppliers and General Contractors
-						</p>
-						<p className="text-sm mt-1">
-							<strong>Address:</strong> No. 2 & 3 Block P, Dalar Gyade Market,
-							Kano State
-						</p>
+						<div className="text-sm mt-1">
+							<p style={{ margin: 0 }}>Block P5, No.: 1-3 Dalar Gyada Market.</p>
+							<p style={{ margin: 0 }}>Opp. Hajj Camp. Traffic 🚥 By IBB Way,</p>
+							<p style={{ margin: 0 }}>Kano State - Nigeria.</p>
+						</div>
 						{/* Phone with call icon */}
 						<div className="flex justify-center items-center gap-1.5 mt-1 text-sm">
 							<img src={callIcon} alt="phone" className="w-4 h-4" />

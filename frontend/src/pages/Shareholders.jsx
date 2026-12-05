@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 // import formatDate from '../hooks/formatDate.js';
 
 import { useSearchParams } from 'react-router-dom';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 const currency = (amount) =>
 	Number(amount || 0).toLocaleString(undefined, {
@@ -310,19 +311,7 @@ const Shareholders = () => {
 
 				currentDoc.setFontSize(10);
 				currentDoc.setFont('helvetica', 'normal');
-				currentDoc.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pageWidth / 2,
-					24,
-					{ align: 'center' },
-				);
-
-				currentDoc.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pageWidth / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(currentDoc, pageWidth / 2);
 				// Phone Numbers
 				const phoneX = pageWidth - 14;
 

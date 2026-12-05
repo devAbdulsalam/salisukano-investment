@@ -24,6 +24,7 @@ import autoTable from 'jspdf-autotable';
 import { fetchRegisteredWaybills } from '../hooks/axiosApis';
 import AddCommissionModal from '../components/modals/AddIncentiveModal';
 import { months } from '../data.js';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 /** Load an image src into a base64 data URL via an offscreen canvas. */
 const loadImageAsBase64 = (src) =>
@@ -262,18 +263,7 @@ const InvoicesPage = () => {
 				);
 				currentDoc.setFontSize(10);
 				currentDoc.setFont('helvetica', 'normal');
-				currentDoc.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pageWidth / 2,
-					24,
-					{ align: 'center' },
-				);
-				currentDoc.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pageWidth / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(currentDoc, pageWidth / 2);
 
 				const phoneX = pageWidth - 14;
 				currentDoc.text('08023239018', phoneX, 22, { align: 'right' });
@@ -492,18 +482,7 @@ const InvoicesPage = () => {
 			});
 			doc.setFontSize(10);
 			doc.setFont('helvetica', 'normal');
-			doc.text(
-				"Scrap Materials' Suppliers and General Contractors",
-				pageWidth / 2,
-				24,
-				{ align: 'center' },
-			);
-			doc.text(
-				'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-				pageWidth / 2,
-				29,
-				{ align: 'center' },
-			);
+			drawCompanyAddress(doc, pageWidth / 2);
 			const phoneX = pageWidth - 14;
 			doc.text('08023239018', phoneX, 22, { align: 'right' });
 			doc.text('08067237273', phoneX, 26, { align: 'right' });

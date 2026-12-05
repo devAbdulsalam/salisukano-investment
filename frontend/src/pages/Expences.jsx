@@ -13,12 +13,20 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import getError from '../hooks/getError.js';
 import toast from 'react-hot-toast';
-import { Pencil, Trash2, Search, ArrowUpDown, Download } from 'lucide-react';
+import {
+	Pencil,
+	Trash2,
+	Search,
+	ArrowUpDown,
+	Download,
+	RefreshCw,
+} from 'lucide-react';
 import formatDate from '../hooks/formatDate.js';
 import DeleteConfirmationModal from '../components/modals/DeleteConfirmationModal.jsx';
 import { formatDateWat, getWatMonth, toInputDateWat, nowWat } from '../utils/watDate';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { months } from '../data.js';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 const Expences = () => {
 	const queryClient = useQueryClient();
@@ -50,7 +58,36 @@ const Expences = () => {
 	const [phoneBase64, setPhoneBase64] = useState('');
 	// Filter & sort states
 	const [searchTerm, setSearchTerm] = useState('');
-	const [startDate, setStartDate] = useState('');
+	// Date range (yyyy-MM-dd, WAT). Opening from the monthly overview
+	// (?month=&year=) pre-fills that month; the user can widen or narrow it.
+	const urlMonthRange = useMemo(() => {
+		if (!urlMonth || !urlYear) return { start: '', end: '' };
+		const mm = String(urlMonth).padStart(2, '0');
+		const lastDay = new Date(urlYear, urlMonth, 0).getDate();
+		return {
+			start: `${urlYear}-${mm}-01`,
+			end: `${urlYear}-${mm}-${String(lastDay).padStart(2, '0')}`,
+		};
+	}, [urlMonth, urlYear]);
+	const [startDate, setStartDate] = useState(urlMonthRange.start);
+	const [endDate, setEndDate] = useState(urlMonthRange.end);
+	useEffect(() => {
+		setStartDate(urlMonthRange.start);
+		setEndDate(urlMonthRange.end);
+	}, [urlMonthRange]);
+	const rangeInvalid = startDate && endDate && startDate > endDate;
+	const isUrlMonthRange =
+		!!urlMonth &&
+		startDate === urlMonthRange.start &&
+		endDate === urlMonthRange.end;
+	const rangeLabel = (() => {
+		const fmt = (d) => formatDateWat(`${d}T12:00:00`, 'd MMM yyyy');
+		if (isUrlMonthRange) return `${monthLabel} ${urlYear}`;
+		if (startDate && endDate) return `${fmt(startDate)} - ${fmt(endDate)}`;
+		if (startDate) return `From ${fmt(startDate)}`;
+		if (endDate) return `Up to ${fmt(endDate)}`;
+		return 'All time';
+	})();
 	const [sortConfig, setSortConfig] = useState({ key: '', direction: '' });
 
 	// Fetch expenses
@@ -114,20 +151,43 @@ const Expences = () => {
 					.includes(searchTerm.toLowerCase()) ||
 				expense?.amount?.toString().includes(searchTerm) ||
 				formatDateWat(expense?.createdAt, 'dd-MM-yyyy').includes(searchTerm);
+			// Inclusive WAT date range
+			const day = expense.date ? toInputDateWat(expense.date) : '';
 			const matchesDate =
-				!startDate ||
-				(expense.date && toInputDateWat(expense.date) >= startDate);
+				(!startDate || (day && day >= startDate)) &&
+				(!endDate || (day && day <= endDate));
 
-			// Apply URL month/year filter from MonthlyExpenses navigation (WAT based)
-			const matchesUrlMonth = (() => {
-				if (!urlMonth || !urlYear) return true;
-				const parts = getWatMonth(expense.date);
-				return parts?.month === urlMonth && parts?.year === urlYear;
-			})();
-
-			return matchesSearch && matchesDate && matchesUrlMonth;
+			return matchesSearch && matchesDate;
 		});
-	}, [data, searchTerm, startDate, urlMonth, urlYear]);
+	}, [data, searchTerm, startDate, endDate]);
+
+	// Totals for the current range / search, and for the ticked rows
+	const rangeTotal = useMemo(
+		() => filteredExpenses.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0),
+		[filteredExpenses],
+	);
+	const selectedTotal = useMemo(() => {
+		if (!data || !selectedExpenses.length) return 0;
+		const ids = new Set(selectedExpenses);
+		return data
+			.filter((exp) => ids.has(exp._id))
+			.reduce((acc, exp) => acc + (Number(exp.amount) || 0), 0);
+	}, [data, selectedExpenses]);
+
+	// Drop ticks on rows that fall out of the current range/search
+	useEffect(() => {
+		const visible = new Set(filteredExpenses.map((e) => e._id));
+		setSelectedExpenses((prev) => {
+			const next = prev.filter((id) => visible.has(id));
+			return next.length === prev.length ? prev : next;
+		});
+	}, [filteredExpenses]);
+
+	const resetRange = () => {
+		setStartDate(urlMonthRange.start);
+		setEndDate(urlMonthRange.end);
+		setSearchTerm('');
+	};
 
 	// Sorting
 	const requestSort = (key) => {
@@ -221,10 +281,20 @@ const Expences = () => {
 		};
 	}, []);
 	const handleDownload = () => {
-		const selectedExpensesData = selectedExpenses.map((id) => {
-			const expense = data.find((exp) => exp._id === id);
-			return expense;
-		});
+		if (rangeInvalid) {
+			toast.error('Start date must be before end date');
+			return;
+		}
+		// Ticked rows if any, otherwise everything in the current range/search
+		const selectedExpensesData = selectedExpenses.length
+			? selectedExpenses
+					.map((id) => data.find((exp) => exp._id === id))
+					.filter(Boolean)
+			: sortedExpenses;
+		if (!selectedExpensesData.length) {
+			toast.error('No expenses to download');
+			return;
+		}
 		console.log('Download expenses', selectedExpensesData);
 		setLoading(true);
 
@@ -278,19 +348,7 @@ const Expences = () => {
 
 				currentDoc.setFontSize(10);
 				currentDoc.setFont('helvetica', 'normal');
-				currentDoc.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pageWidth / 2,
-					24,
-					{ align: 'center' },
-				);
-
-				currentDoc.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pageWidth / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(currentDoc, pageWidth / 2);
 				// Phone Numbers
 				const phoneX = pageWidth - 14;
 
@@ -403,6 +461,13 @@ const Expences = () => {
 				currentY = 55;
 			}
 
+			// Period
+			doc.setFont('helvetica', 'bold');
+			doc.text('Period:', 15, currentY);
+			doc.setFont('helvetica', 'normal');
+			doc.text(rangeLabel, 45, currentY);
+			currentY += 7;
+
 			// Row 1
 			doc.setFont('helvetica', 'bold');
 			doc.text('Total Expences:', 15, currentY);
@@ -469,9 +534,7 @@ const Expences = () => {
 				<div className="flex justify-between items-center mb-6">
 					<div>
 						<h1 className="text-xl md:text-3xl font-bold text-gray-800">
-							{monthLabel && urlYear
-								? `Expenses — ${monthLabel} ${urlYear}`
-								: 'Expenses'}
+							{startDate || endDate ? `Expenses — ${rangeLabel}` : 'Expenses'}
 						</h1>
 						{monthLabel && (
 							<button
@@ -491,13 +554,35 @@ const Expences = () => {
 				</div>
 
 				{/* Summary Cards */}
-				<div className="w-full grid sm:grid-cols-2 gap-4 mb-4">
-					<div className="p-5 bg-white flex flex-col rounded-xl gap-2 border border-gray-200 hover:shadow-md">
+				<div className="w-full grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+					<div className="p-5 bg-white flex flex-col rounded-xl gap-2 border-2 border-blue-200 hover:shadow-md">
 						<span className="text-gray-500 text-sm font-medium">
-							Total Expenses
+							Total Expenses ({rangeLabel})
 						</span>
-						<span className="text-xl font-bold">
-							₦{total.toLocaleString()}
+						<span className="text-xl font-bold text-blue-700">
+							₦{rangeTotal.toLocaleString()}
+						</span>
+						<span className="text-xs text-gray-500">
+							{filteredExpenses.length} expense
+							{filteredExpenses.length === 1 ? '' : 's'}
+							{searchTerm ? ' matching search' : ''}
+						</span>
+					</div>
+					<div
+						className={`p-5 bg-white flex flex-col rounded-xl gap-2 border hover:shadow-md ${
+							selectedExpenses.length ? 'border-green-300' : 'border-gray-200'
+						}`}
+					>
+						<span className="text-gray-500 text-sm font-medium">
+							Selected ({selectedExpenses.length})
+						</span>
+						<span className="text-xl font-bold text-green-700">
+							₦{selectedTotal.toLocaleString()}
+						</span>
+						<span className="text-xs text-gray-500">
+							{selectedExpenses.length
+								? 'Sum of ticked rows'
+								: 'Tick rows to total them'}
 						</span>
 					</div>
 					<div className="p-5 bg-white flex flex-col rounded-xl gap-2 border border-gray-200 hover:shadow-md">
@@ -508,10 +593,18 @@ const Expences = () => {
 							₦{thisMonthExpense.toLocaleString()}
 						</span>
 					</div>
+					<div className="p-5 bg-white flex flex-col rounded-xl gap-2 border border-gray-200 hover:shadow-md">
+						<span className="text-gray-500 text-sm font-medium">
+							All Time
+						</span>
+						<span className="text-xl font-bold">
+							₦{total.toLocaleString()}
+						</span>
+					</div>
 				</div>
 
 				{/* Search and Date Filter */}
-				<div className="w-full flex gap-4 items-end mb-4">
+				<div className="w-full flex flex-wrap md:flex-nowrap gap-4 items-end mb-4">
 					<div className="w-full">
 						<label className="text-sm text-gray-700 mb-1 block">Search</label>
 						<div className="flex items-center bg-white rounded-md shadow-sm border border-gray-200 p-0.5">
@@ -526,27 +619,55 @@ const Expences = () => {
 						</div>
 					</div>
 					<div className="w-full sm:w-auto">
-						<label className="text-sm text-gray-700 mb-1 block">Date</label>
+						<label className="text-sm text-gray-700 mb-1 block">From</label>
 						<input
 							type="date"
 							value={startDate}
+							max={endDate || undefined}
 							onChange={(e) => setStartDate(e.target.value)}
 							className="w-full h-[46px] rounded-md border border-gray-200 px-3 text-base"
 						/>
 					</div>
-					{isSomeSelected || isAllSelected ? (
-						<button
-							className=" flex items-center gap-2 h-[42px] px-2 mt-6 my-1 bg-blue-600 text-white w-fit rounded-md hover:bg-blue-700 transition-colors"
-							onClick={handleDownload}
-							disabled={loading}
-						>
-							<Download size={18} />
-							<span className="hidden md:inline-block">Download</span>
-						</button>
-					) : (
-						''
-					)}
+					<div className="w-full sm:w-auto">
+						<label className="text-sm text-gray-700 mb-1 block">To</label>
+						<input
+							type="date"
+							value={endDate}
+							min={startDate || undefined}
+							onChange={(e) => setEndDate(e.target.value)}
+							className="w-full h-[46px] rounded-md border border-gray-200 px-3 text-base"
+						/>
+					</div>
+					<button
+						className="flex items-center h-[46px] px-3 bg-red-200 text-white rounded-md hover:bg-red-400 transition-colors"
+						onClick={resetRange}
+						title={urlMonth ? 'Reset to the selected month' : 'Clear filters'}
+					>
+						<RefreshCw size={18} />
+					</button>
+					<button
+						className="flex items-center gap-2 h-[46px] px-3 bg-blue-600 text-white w-fit rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+						onClick={handleDownload}
+						disabled={loading || rangeInvalid}
+						title={
+							selectedExpenses.length
+								? 'Download ticked expenses'
+								: 'Download all expenses in this range'
+						}
+					>
+						<Download size={18} />
+						<span className="hidden md:inline-block">
+							{selectedExpenses.length
+								? `Download (${selectedExpenses.length})`
+								: 'Download'}
+						</span>
+					</button>
 				</div>
+				{rangeInvalid && (
+					<p className="text-sm text-red-500 -mt-2 mb-4">
+						Start date must be before end date.
+					</p>
+				)}
 
 				{/* Table */}
 				<div className="bg-white rounded-md shadow overflow-x-auto">

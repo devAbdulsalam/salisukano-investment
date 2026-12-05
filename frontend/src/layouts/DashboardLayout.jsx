@@ -54,7 +54,8 @@ const navigationList = [
 		link: '/vtc-invoices',
 		svg: <FileText className="h-4 w-4" />,
 		roles: ['admin', 'operation'],
-	},{
+	},
+	{
 		name: 'MIKIYA Invoices',
 		link: '/mikiya-invoices',
 		svg: <FileText className="h-4 w-4" />,
@@ -157,7 +158,6 @@ const footerNavigation = [
 		),
 	},
 ];
-
 const Dashbord = () => {
 	const [showMenu, setShowMenu] = useState(false);
 	const [openSideBar, setOpenSieBar] = useState(true);
@@ -207,7 +207,7 @@ const Dashbord = () => {
 						}  cursor-pointer relative z-30`}
 					>
 						<img
-							src="./logo.jpg"
+							src="/logo.jpg"
 							className="z-30 h-8 w-auto rounded-full"
 							alt="logo"
 						/>

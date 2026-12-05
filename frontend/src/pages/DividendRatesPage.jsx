@@ -19,6 +19,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import { months } from '../data.js';
 import { getWatMonth, nowWat } from '../utils/watDate';
+import { drawCompanyAddress } from '../utils/letterhead';
 
 const DividendRatesPage = () => {
 	const { year: selectedYear } = useParams();
@@ -250,18 +251,7 @@ const DividendRatesPage = () => {
 
 				currentDoc.setFontSize(10);
 				currentDoc.setFont('helvetica', 'normal');
-				currentDoc.text(
-					"Scrap Materials' Suppliers and General Contractors",
-					pageWidth / 2,
-					24,
-					{ align: 'center' },
-				);
-				currentDoc.text(
-					'No. 2 & 3 Block P, Dalar Gyade Market, Kano State',
-					pageWidth / 2,
-					29,
-					{ align: 'center' },
-				);
+				drawCompanyAddress(currentDoc, pageWidth / 2);
 
 				const phoneX = pageWidth - 14;
 				currentDoc.text('08023239018', phoneX, 22, { align: 'right' });
