@@ -36,7 +36,7 @@ const Receipt = ({
 										</div>
 										<div className="mt-3">
 											<h2 className="text-center text-xs md:text-sm font-bold uppercase">
-												Salisu Kano International Limited
+												SALISU KANO INTERNATIONAL LIMITED
 											</h2>
 											<p className="text-xs md:text-sm font-normal text-[#637381]">
 												Block P5, No.: 1-3 Dalar Gyada Market.
@@ -81,25 +81,25 @@ const Receipt = ({
 								</div>
 							</div>
 							<div className="w-full mt-6 ">
-								<table className="table-auto  overflow-scroll md:overflow-auto w-full text-left font-inter border-separate border-spacing-y-1">
+								<table className="border-collapse border border-black table-auto  overflow-scroll md:overflow-auto w-full text-left font-inter  ">
 									<thead className="">
-										<tr className="bg-[#222E3A]/[15%] text-[#212B36] rounded-none ">
-											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap">
+										<tr className="bg-white border-y border-black text-[#212B36] rounded-none ">
+											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 												S/N
 											</th>
-											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap">
+											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 												Date
 											</th>
-											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap">
+											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 												Customers
 											</th>
-											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap">
+											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 												Vehicle
 											</th>
-											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap">
+											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 												Tonnage (kg)
 											</th>
-											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap">
+											<th className="p-1 sm:p-3 text-[#212B36] text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 												Amount ₦
 											</th>
 										</tr>
@@ -108,25 +108,25 @@ const Receipt = ({
 										{tableData && tableData?.length > 0
 											? tableData?.map((item, index) => (
 													<tr key={index}>
-														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal">
+														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal border border-black">
 															{index + 1}
 														</td>
-														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 														{formatDateWat(
 															item?.date || item?.createdAt,
 															'PP'
 														)}{' '}
 														</td>
-														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal uppercase">
+														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal uppercase border border-black">
 															{item.name}
 														</td>
-														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 															{item?.vehicleNumber?.substr(0, 30)}
 														</td>
-														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 															{item?.quantity}
 														</td>
-														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="pl-1 md:pl-3 py-2 text-xs md:text-sm font-normal whitespace-nowrap border border-black">
 															{item?.credit}
 														</td>
 													</tr>
@@ -144,7 +144,7 @@ const Receipt = ({
 												{totalQuantity} (kg)
 											</span>
 										</p>
-										<p className="text-xs md:text-sm font-bold bg-[#cccfd1] text-black p-1 px-2">
+										<p className="text-xs md:text-sm font-bold bg-white border border-black text-black p-1 px-2">
 											Total Credit: ₦{totalCredit}
 										</p>
 									</div>

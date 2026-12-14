@@ -67,7 +67,7 @@ const Receipt = () => {
 										</div>
 										<div className="mt-3 space-y-3">
 											<h2 className="text-xs sm:text-sm font-bold uppercase">
-												Salisu Kano International Limited
+												SALISU KANO INTERNATIONAL LIMITED
 											</h2>
 											<p className="text-xs sm:text-sm font-normal text-[#637381]">
 												Block P5, No.: 1-3 Dalar Gyada Market.
@@ -110,25 +110,25 @@ const Receipt = () => {
 								</div>
 							</div>
 							<div className="w-full mt-6 md:mt-10">
-								<table className="table-auto overflow-scroll md:overflow-auto w-full text-left font-inter border-separate border-spacing-y-1">
+								<table className="border-collapse border border-black table-auto overflow-scroll md:overflow-auto w-full text-left font-inter  ">
 									<thead className="sm:p-3 ">
-										<tr className="bg-[#222E3A]/[15%] text-[#212B36] rounded-none ">
+										<tr className="bg-white border-y border-black text-[#212B36] rounded-none ">
 											<th
-												className="text-sm font-normal whitespace-nowrap py-2 px-2 rounded-none"
+												className="text-sm font-normal whitespace-nowrap py-2 px-2 rounded-none border border-black"
 												style={{ borderRadius: 'none' }}
 											>
 												Date
 											</th>
-											<th className="p-3 text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-sm font-normal whitespace-nowrap border border-black">
 												Description
 											</th>
-											<th className="p-3 text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-sm font-normal whitespace-nowrap border border-black">
 												₦ Credit
 											</th>
-											<th className="p-3 text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-sm font-normal whitespace-nowrap border border-black">
 												₦ Debit
 											</th>
-											<th className="p-3 text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-sm font-normal whitespace-nowrap border border-black">
 												₦ Balance
 											</th>
 										</tr>
@@ -137,24 +137,24 @@ const Receipt = () => {
 										{tableData && tableData?.length > 0
 											? tableData?.map((item, index) => (
 													<tr key={index} className="">
-														<td className="py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border">
+														<td className="py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border border border-black">
 															{formatDateWat(item.date, 'PP')}
 														</td>
-														<td className="py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border">
+														<td className="py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border border border-black">
 															{item.description?.substr(0, 10)}
 														</td>
 														<td
-															className={`py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border`}
+															className={`py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border border-black`}
 														>
 															{item?.credit}
 														</td>
 														<td
-															className={`py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border text-center`}
+															className={`py-2 px-2 text-sm font-normal text-[#637381] whitespace-nowrap border border-black text-center`}
 														>
 															{' '}
 															{item?.debit}
 														</td>
-														<td className="whitespace-nowrap border p-3">
+														<td className="whitespace-nowrap border p-3 border border-black">
 															{item.balance}
 														</td>
 													</tr>
@@ -166,7 +166,7 @@ const Receipt = () => {
 							<div>
 								<div className="flex  justify-end">
 									<div className="mt-6">
-										<p className="text-sm font-bold bg-[#cccfd1] text-black p-1 px-2">
+										<p className="text-sm font-bold bg-white border border-black text-black p-1 px-2">
 											Debit Balance: ₦{infoData?.balance}
 										</p>
 									</div>

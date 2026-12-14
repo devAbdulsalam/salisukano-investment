@@ -1,6 +1,6 @@
 // Salisu Kano International Limited letterhead, shared by all PDFs.
 
-export const COMPANY_NAME = 'Salisu Kano International Limited';
+export const COMPANY_NAME = 'SALISU KANO INTERNATIONAL LIMITED';
 
 // For HTML receipts (emoji renders fine in the browser)
 export const COMPANY_ADDRESS_LINES = [

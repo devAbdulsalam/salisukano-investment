@@ -38,7 +38,7 @@ const ReconciliationPDF = ({ show, setShow, reconciliation, customer }) => {
 						<img src={logo} className="w-16 h-16 rounded-lg" alt="Logo" />
 						<div className="text-center flex-1 px-4">
 							<h2 className="font-bold text-base uppercase">
-								Salisu Kano International Limited
+								SALISU KANO INTERNATIONAL LIMITED
 							</h2>
 							<p className="text-xs text-gray-600">Block P5, No.: 1-3 Dalar Gyada Market.</p>
 							<p className="text-xs text-gray-600">Opp. Hajj Camp. IBB Way, Kano State - Nigeria.</p>

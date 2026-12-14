@@ -52,7 +52,17 @@ const drawSignOff = (doc, y, seal) => {
 	if (seal) {
 		const size = 40;
 		try {
-			doc.addImage(seal, 'PNG', x + (colW - size) / 2, lineY - 26, size, size, undefined, 'FAST');
+			// doc.addImage(seal, 'PNG', x + (colW - size) / 2, lineY - 26, size, size, undefined, 'FAST');
+			doc.addImage(
+				seal,
+				'PNG',
+				x + (colW - size) / 3,
+				lineY - 26,
+				size,
+				size,
+				undefined,
+				'FAST',
+			);
 		} catch (error) {
 			console.log('Seal image skipped:', error.message);
 		}
@@ -112,8 +122,14 @@ export const buildAdvancePdf = ({
 
 	drawHeader(doc, { logo, title });
 
-	const totalDebit = transactions.reduce((s, t) => s + (Number(t.debit) || 0), 0);
-	const totalCredit = transactions.reduce((s, t) => s + (Number(t.credit) || 0), 0);
+	const totalDebit = transactions.reduce(
+		(s, t) => s + (Number(t.debit) || 0),
+		0,
+	);
+	const totalCredit = transactions.reduce(
+		(s, t) => s + (Number(t.credit) || 0),
+		0,
+	);
 	const first = transactions[0]?.date;
 	const last = transactions[transactions.length - 1]?.date;
 
@@ -163,21 +179,48 @@ export const buildAdvancePdf = ({
 	autoTable(doc, {
 		startY: y + 6,
 		margin: { top: 50, bottom: 18, left: MARGIN, right: MARGIN },
-		head: [['#', 'Date', 'Description', 'Debit (NGN)', 'Credit (NGN)', 'Balance (NGN)']],
+		head: [
+			[
+				'#',
+				'Date',
+				'Description',
+				'Debit (NGN)',
+				'Credit (NGN)',
+				'Balance (NGN)',
+			],
+		],
 		body: [
 			...(period
-				? [['', '', 'Opening balance brought forward', '', '', signed(period.opening)]]
+				? [
+						[
+							'',
+							'',
+							'Opening balance brought forward',
+							'',
+							'',
+							signed(period.opening),
+						],
+					]
 				: []),
 			...transactions.map((t, i) => [
-			i + 1,
-			formatDateWat(t.date, 'dd/MM/yyyy'),
-			[t.description, t.remark].filter(Boolean).join(' - ') || '-',
-			t.debit > 0 ? money(t.debit) : '-',
-			t.credit > 0 ? money(t.credit) : '-',
-			signed(Number(t.balance) || 0),
+				i + 1,
+				formatDateWat(t.date, 'dd/MM/yyyy'),
+				[t.description, t.remark].filter(Boolean).join(' - ') || '-',
+				t.debit > 0 ? money(t.debit) : '-',
+				t.credit > 0 ? money(t.credit) : '-',
+				signed(Number(t.balance) || 0),
 			]),
 		],
-		foot: [['', '', 'CLOSING BALANCE', money(totalDebit), money(totalCredit), signed(balance)]],
+		foot: [
+			[
+				'',
+				'',
+				'CLOSING BALANCE',
+				money(totalDebit),
+				money(totalCredit),
+				signed(balance),
+			],
+		],
 		showFoot: 'lastPage',
 		theme: 'grid',
 		styles: {
@@ -187,8 +230,8 @@ export const buildAdvancePdf = ({
 			lineWidth: 0.2,
 			textColor: [0, 0, 0],
 		},
-		headStyles: { fillColor: [0, 0, 0], textColor: 255, fontStyle: 'bold' },
-		footStyles: { fillColor: [235, 235, 235], textColor: 0, fontStyle: 'bold' },
+		headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' },
+		footStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' },
 		columnStyles: {
 			0: { cellWidth: 9, halign: 'center' },
 			1: { cellWidth: 22 },
@@ -203,7 +246,6 @@ export const buildAdvancePdf = ({
 			if (period && section === 'body' && r.index === 0) {
 				// Opening balance row
 				cell.styles.fontStyle = 'italic';
-				cell.styles.fillColor = [241, 245, 249];
 				return;
 			}
 			if (section === 'head') return;

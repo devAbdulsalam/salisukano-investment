@@ -172,10 +172,10 @@ const Asset = () => {
 				d.setFont('helvetica', 'bold');
 				d.setFontSize(12);
 				d.setFillColor(0);
-				d.rect(pw / 2 - 28, 35, 56, 9, 'F');
 				d.setTextColor(255);
 				d.setLineWidth(0.4);
 				d.line(14, 40, pw - 14, 40);
+				d.rect(pw / 2 - 28, 35, 56, 9, 'F');
 				d.text('ASSET REPORT', pw / 2, 41.5, { align: 'center' });
 				d.setTextColor(0);
 				d.setFontSize(10);
@@ -306,11 +306,11 @@ const Asset = () => {
 						lineWidth: 0.2,
 					},
 					headStyles: {
-						fillColor: [0, 0, 0],
-						textColor: 255,
+						fillColor: [255, 255, 255],
+						textColor: 0,
 						fontStyle: 'bold',
 					},
-					footStyles: { fontStyle: 'bold', fillColor: [245, 245, 245] },
+					footStyles: { fontStyle: 'bold', fillColor: [255, 255, 255], textColor: 0 },
 					columnStyles: { 0: { halign: 'center', cellWidth: 12 } },
 					didDrawPage: (d) => {
 						if (d.pageNumber > 1) addHeader(doc);
@@ -355,8 +355,8 @@ const Asset = () => {
 						lineWidth: 0.2,
 					},
 					headStyles: {
-						fillColor: [0, 0, 0],
-						textColor: 255,
+						fillColor: [255, 255, 255],
+						textColor: 0,
 						fontStyle: 'bold',
 					},
 					columnStyles: { 0: { halign: 'center', cellWidth: 12 } },

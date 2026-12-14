@@ -429,11 +429,11 @@ const InvoiceRegister = () => {
 			doc.setFont('helvetica', 'bold');
 			doc.setFontSize(14);
 			doc.setFillColor(0);
-			doc.rect(pageWidth / 2 - 30, 35, 60, 10, 'F');
 			doc.setTextColor(255);
 
 			doc.setLineWidth(0.4);
 			doc.line(14, 40, pageWidth - 14, 40);
+			doc.rect(pageWidth / 2 - 30, 35, 60, 10, 'F');
 
 			doc.text('INVOICE / RECEIPT', pageWidth / 2, 42, { align: 'center' });
 			doc.setTextColor(0);
@@ -534,8 +534,8 @@ const InvoiceRegister = () => {
 					lineWidth: 0.3,
 				},
 				headStyles: {
-					fillColor: [0, 0, 0],
-					textColor: 255,
+					fillColor: [255, 255, 255],
+					textColor: 0,
 					fontStyle: 'bold',
 					lineWidth: 0.5,
 				},

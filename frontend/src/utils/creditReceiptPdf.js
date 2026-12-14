@@ -4,11 +4,9 @@ import formatDate from '../hooks/formatDate.js';
 import capitalizeText from '../hooks/CapitalizeText.js';
 
 const MARGIN = 14;
-const BRAND = [37, 99, 235];
 const INK = [17, 24, 39];
 const MUTED = [107, 114, 128];
 const LINE = [229, 231, 235];
-const SOFT = [243, 246, 252];
 const FOOTER_HEIGHT = 22;
 
 // The built-in PDF fonts cannot draw the naira sign or emoji.
@@ -76,7 +74,7 @@ const drawHeader = (doc, { shop, data, images, right }) => {
 
 	doc.setFont('helvetica', 'bold');
 	doc.setFontSize(22);
-	doc.setTextColor(...BRAND);
+	doc.setTextColor(...INK);
 	doc.text('RECEIPT', right, 20, { align: 'right' });
 
 	const invoice = data?.invoice;
@@ -102,8 +100,8 @@ const drawHeader = (doc, { shop, data, images, right }) => {
 	});
 
 	const bottom = Math.max(y, metaY - 5, 36) + 5;
-	doc.setDrawColor(...BRAND);
-	doc.setLineWidth(0.6);
+	doc.setDrawColor(...INK);
+	doc.setLineWidth(0.4);
 	doc.line(MARGIN, bottom, right, bottom);
 	return bottom;
 };
@@ -138,30 +136,32 @@ const drawSectionTitle = (doc, title, y) => {
 };
 
 const tableDefaults = {
-	theme: 'plain',
+	theme: 'grid',
 	margin: { left: MARGIN, right: MARGIN, bottom: FOOTER_HEIGHT + 4 },
 	styles: {
 		font: 'helvetica',
 		fontSize: 9,
 		textColor: INK,
 		cellPadding: { top: 2.6, bottom: 2.6, left: 3, right: 3 },
-		lineColor: LINE,
-		lineWidth: { bottom: 0.2 },
+		lineColor: INK,
+		lineWidth: 0.2,
 	},
+	// White header / footer with rules instead of colour bands
 	headStyles: {
-		fillColor: BRAND,
-		textColor: [255, 255, 255],
-		fontStyle: 'bold',
-		fontSize: 8.5,
-		lineWidth: 0,
-	},
-	footStyles: {
-		fillColor: SOFT,
+		fillColor: [255, 255, 255],
 		textColor: INK,
 		fontStyle: 'bold',
-		lineWidth: 0,
+		fontSize: 8.5,
+		lineColor: INK,
+		lineWidth: 0.2,
 	},
-	alternateRowStyles: { fillColor: [250, 251, 253] },
+	footStyles: {
+		fillColor: [255, 255, 255],
+		textColor: INK,
+		fontStyle: 'bold',
+		lineColor: INK,
+		lineWidth: 0.2,
+	},
 	showFoot: 'lastPage',
 };
 
@@ -336,12 +336,13 @@ export const buildCreditReceipt = ({ data, shop, images = {} }) => {
 		doc.text(`NGN ${money(value)}`, valueX, rowY, { align: 'right' });
 	});
 
-	doc.setFillColor(...BRAND);
-	doc.roundedRect(boxX, boxY + 19, boxWidth, 12, 1.5, 1.5, 'F');
-	doc.rect(boxX, boxY + 19, boxWidth, 3, 'F'); // square off the top corners
+	// Balance row: white, separated by a rule (no colour band)
+	doc.setDrawColor(...INK);
+	doc.setLineWidth(0.3);
+	doc.line(boxX, boxY + 19, boxX + boxWidth, boxY + 19);
 	doc.setFont('helvetica', 'bold');
 	doc.setFontSize(11);
-	doc.setTextColor(255, 255, 255);
+	doc.setTextColor(...INK);
 	doc.text('Balance', labelX, boxY + 26.8);
 	doc.text(`NGN ${money(invoice.total)}`, valueX, boxY + 26.8, {
 		align: 'right',

@@ -23,7 +23,7 @@ import {
 import React from 'react';
 import formatDate from '../hooks/formatDate';
 import loadImageAsBase64 from '../hooks/loadImageAsBase64.js';
-import image from '../assets/logo.jpg';
+import image from '../assets/logo.png';
 import phoneImage from '../assets/call.png';
 import whatsappImage from '../assets/whatsapp.png';
 import { FaMinus } from 'react-icons/fa6';
@@ -62,7 +62,7 @@ const TransactionDetail = ({ openSideBar }) => {
 	};
 
 	const receiptData = {
-		shopName: 'Salisu Kano International Limited',
+		shopName: 'SALISU KANO INTERNATIONAL LIMITED',
 		shopUrl: 'salisukano.com',
 		email: 'salisukano2016@gmail.com',
 		address: `Block P5, No.: 1-3 Dalar Gyada Market. /n/ Opp. Hajj Camp. Traffic 🚥 By IBB Way, /n/ Kano State - Nigeria.`,
@@ -91,7 +91,7 @@ const TransactionDetail = ({ openSideBar }) => {
 	const calculateAmount = (item) => item.qty * item.rate;
 	const subtotal = receiptData.items.reduce(
 		(sum, i) => sum + calculateAmount(i),
-		0
+		0,
 	);
 	useEffect(() => {
 		const loadImage = async () => {

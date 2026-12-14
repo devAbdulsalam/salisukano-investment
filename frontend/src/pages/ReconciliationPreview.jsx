@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import Loader from '../components/Loader.jsx';
 import { formatDateWat, formatMonthYearWat } from '../utils/watDate';
 import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import logo from '../assets/logo.png';
 import seal from '../assets/seal.png';
 import callIcon from '../assets/call.png';
@@ -110,9 +111,9 @@ const ReconciliationPreview = () => {
 			doc.setLineWidth(0.5);
 			doc.line(14, 36, pageWidth - 14, 36);
 
-			doc.setFillColor(0, 0, 0);
+			doc.setFillColor(0);
 			doc.rect(pageWidth / 2 - 52, 37, 104, 10, 'F');
-			doc.setTextColor(255, 255, 255);
+			doc.setTextColor(255);
 			doc.setFont('helvetica', 'bold');
 			doc.setFontSize(12);
 			doc.text('RECONCILIATION STATEMENT', pageWidth / 2, 44, {
@@ -138,90 +139,66 @@ const ReconciliationPreview = () => {
 			doc.setLineWidth(0.3);
 			doc.line(14, 67, pageWidth - 14, 67);
 
-			// ── STATEMENT TABLE ──────────────────────────────────────────────
+			// ── STATEMENT TABLE (bordered grid) ─────────────────────────────
 			const colLeft = 20;
-			const colMid = pageWidth - 65;
-			const colRight = pageWidth - 22;
-			let y = 77;
-			const rowGap = 9;
-
 			// jsPDF helvetica doesn't render ₦ — use "NGN" label in headers
 			const naira = 'NGN';
 			const fmt = (n) => Number(n || 0).toLocaleString('en-NG');
 
-			// Column headers
-			doc.setFont('helvetica', 'bold');
-			doc.setFontSize(10);
-			doc.text('Statement', colLeft, y);
-			doc.text(naira, colMid, y, { align: 'right' });
-			doc.text(naira, colRight, y, { align: 'right' });
-			y += 3;
-			doc.setLineWidth(0.4);
-			doc.line(colLeft, y, pageWidth - 14, y);
-			y += rowGap;
-
-			// Row: Total from ledger
-			doc.setFont('helvetica', 'normal');
-			doc.text(
-				`Total From Ledger @ ${customer?.name ?? 'Company'}`,
-				colLeft,
-				y
-			);
-			doc.text(fmt(recon.totalFromLedger), colRight, y, { align: 'right' });
-			y += rowGap;
-
-			// Row: Less bank
-			doc.text('Less: Bank @ SKIL', colLeft, y);
-			doc.text(fmt(recon.lessBank), colRight, y, { align: 'right' });
-			doc.setLineWidth(0.2);
-			doc.line(colMid + 4, y + 2, colRight + 2, y + 2);
-			y += rowGap;
-
-			// Subtotal after bank
-			doc.setFont('helvetica', 'bold');
-			doc.text(fmt(subtotal1), colRight, y, { align: 'right' });
-			doc.setLineWidth(0.2);
-			doc.line(colMid + 4, y + 2, colRight + 2, y + 2);
-			y += rowGap + 2;
-
-			// Deductions block
+			const body = [
+				[`Total From Ledger @ ${customer?.name ?? 'Company'}`, '', fmt(recon.totalFromLedger)],
+				['Less: Bank @ SKIL', '', fmt(recon.lessBank)],
+				[{ content: '', styles: {} }, '', { content: fmt(subtotal1), styles: { fontStyle: 'bold' } }],
+			];
 			if (recon.deductions?.length > 0) {
-				doc.setFont('helvetica', 'bold');
-				doc.text('Less: K.C Contractor / Not Reflected', colLeft, y);
-				doc.text(naira, colMid, y, { align: 'right' });
-				y += rowGap;
-
-				doc.setFont('helvetica', 'normal');
+				body.push([
+					{ content: 'Less: K.C Contractor / Not Reflected', styles: { fontStyle: 'bold' } },
+					'',
+					'',
+				]);
 				recon.deductions.forEach((d) => {
-					doc.text(`   ${d.description}`, colLeft, y);
-					doc.text(fmt(d.amount), colMid, y, { align: 'right' });
-					doc.setLineWidth(0.2);
-					doc.line(colMid - 22, y + 2, colMid + 2, y + 2);
-					y += rowGap;
+					body.push([`   ${d.description}`, fmt(d.amount), '']);
 				});
-
-				// Sum of deductions
-				doc.setFont('helvetica', 'bold');
-				doc.text(fmt(totalDeductions), colMid, y, { align: 'right' });
-				doc.text(fmt(totalDeductions), colRight, y, { align: 'right' });
-				doc.setLineWidth(0.3);
-				doc.line(colMid - 22, y + 2, colMid + 2, y + 2);
-				doc.line(colMid + 4, y + 2, colRight + 2, y + 2);
-				y += rowGap + 3;
+				body.push([
+					{ content: 'Total deductions', styles: { fontStyle: 'bold' } },
+					{ content: fmt(totalDeductions), styles: { fontStyle: 'bold' } },
+					{ content: fmt(totalDeductions), styles: { fontStyle: 'bold' } },
+				]);
 			}
 
-			// Balance Unpaid
-			doc.setLineWidth(0.5);
-			doc.line(14, y - 2, pageWidth - 14, y - 2);
-			doc.setFont('helvetica', 'bold');
-			doc.setFontSize(11);
-			doc.text(`Balance Unpaid ${monthLabel}  =`, colLeft, y + 5);
-			doc.text(fmt(recon.balanceUnpaid), colRight, y + 5, { align: 'right' });
-			// double underline
-			doc.setLineWidth(0.4);
-			doc.line(colMid + 4, y + 8, colRight + 2, y + 8);
-			doc.line(colMid + 4, y + 9, colRight + 2, y + 9);
-			y += 22;
+			autoTable(doc, {
+				startY: 73,
+				margin: { left: 14, right: 14 },
+				head: [['Statement', naira, naira]],
+				body,
+				foot: [[`Balance Unpaid ${monthLabel}`, '', fmt(recon.balanceUnpaid)]],
+				theme: 'grid',
+				styles: {
+					fontSize: 10,
+					cellPadding: 3,
+					textColor: [0, 0, 0],
+					lineColor: [0, 0, 0],
+					lineWidth: 0.2,
+				},
+				headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: 'bold' },
+				footStyles: {
+					fillColor: [255, 255, 255],
+					textColor: 0,
+					fontStyle: 'bold',
+					fontSize: 11,
+				},
+				columnStyles: {
+					0: { cellWidth: 'auto' },
+					1: { cellWidth: 38, halign: 'right' },
+					2: { cellWidth: 38, halign: 'right' },
+				},
+				didParseCell: (data) => {
+					if ((data.section === 'head' || data.section === 'foot') && data.column.index > 0) {
+						data.cell.styles.halign = 'right';
+					}
+				},
+			});
+			let y = doc.lastAutoTable.finalY + 10;
 
 			// Notes
 			if (recon.notes) {
@@ -261,7 +238,7 @@ const ReconciliationPreview = () => {
 			doc.setFont('helvetica', 'italic');
 			doc.setFontSize(7);
 			doc.setTextColor(150, 150, 150);
-			doc.text(`${filename}: Printed on: ${new Date.now()}`, pageWidth / 2, pageHeight - 6, { align: 'center' });
+			doc.text(`${filename}: Printed on: ${formatDateWat(new Date(), 'dd/MM/yyyy HH:mm')}`, pageWidth / 2, pageHeight - 6, { align: 'center' });
 
 			doc.save(`${filename}.pdf`);
 		} catch (err) {
@@ -289,7 +266,7 @@ const ReconciliationPreview = () => {
 					/>
 					<div className="flex-1 text-center">
 						<h2 className="font-bold text-xl uppercase">
-							Salisu Kano International Limited
+							SALISU KANO INTERNATIONAL LIMITED
 						</h2>
 						<div className="text-sm mt-1">
 							<p style={{ margin: 0 }}>Block P5, No.: 1-3 Dalar Gyada Market.</p>

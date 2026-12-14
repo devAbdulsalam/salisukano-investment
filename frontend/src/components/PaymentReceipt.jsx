@@ -35,7 +35,7 @@ const Receipt = ({
 										</div>
 										<div className="mt-3">
 											<h2 className="text-center text-sm font-bold uppercase">
-												Salisu Kano International Limited
+												SALISU KANO INTERNATIONAL LIMITED
 											</h2>
 											<p className="text-sm font-normal text-[#637381]">
 												Block P5, No.: 1-3 Dalar Gyada Market.
@@ -80,19 +80,19 @@ const Receipt = ({
 								</div>
 							</div>
 							<div className="w-full mt-6 ">
-								<table className="table-auto debug:table-auto overflow-scroll md:overflow-auto w-full text-left font-inter border-separate border-spacing-y-1">
+								<table className="border-collapse border border-black table-auto debug:table-auto overflow-scroll md:overflow-auto w-full text-left font-inter  ">
 									<thead className="">
-										<tr className="bg-[#222E3A]/[15%] text-[#212B36] rounded-none ">
-											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap">
+										<tr className="bg-white border-y border-black text-[#212B36] rounded-none ">
+											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap border border-black">
 												Date
 											</th>
-											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap border border-black">
 												Description
 											</th>
-											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap border border-black">
 												Amount ₦
 											</th>
-											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap">
+											<th className="p-3 text-[#212B36] text-sm font-normal whitespace-nowrap border border-black">
 												Remarks
 											</th>
 										</tr>
@@ -101,19 +101,19 @@ const Receipt = ({
 										{tableData && tableData?.length > 0
 											? tableData?.map((item, index) => (
 													<tr key={index}>
-														<td className="py-2 pl-3 text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="py-2 pl-3 text-sm font-normal whitespace-nowrap border border-black">
 														{formatDateWat(
 															item?.date || item?.createdAt,
 															'PP'
 														)}{' '}
 														</td>
-														<td className="py-2 pl-3 text-sm font-normal uppercase">
+														<td className="py-2 pl-3 text-sm font-normal uppercase border border-black">
 															{item.name}
 														</td>
-														<td className="py-2 pl-3 text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="py-2 pl-3 text-sm font-normal whitespace-nowrap border border-black">
 															{item?.debit}
 														</td>
-														<td className="py-2 pl-3 text-sm font-normal rounded-l-lg whitespace-nowrap">
+														<td className="py-2 pl-3 text-sm font-normal whitespace-nowrap border border-black">
 															{item?.remark || item?.description || ''}
 														</td>
 													</tr>
@@ -125,7 +125,7 @@ const Receipt = ({
 							<div>
 								<div className="flex  justify-end">
 									<div className="mt-6">
-										<p className="text-sm font-bold bg-[#cccfd1] text-black p-1 px-2">
+										<p className="text-sm font-bold bg-white border border-black text-black p-1 px-2">
 											Total Payment: ₦{totalDebit}
 										</p>
 									</div>

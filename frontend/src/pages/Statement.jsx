@@ -364,11 +364,11 @@ const FinancialStatement = () => {
 				currentDoc.setFont('helvetica', 'bold');
 				currentDoc.setFontSize(14);
 				currentDoc.setFillColor(0);
-				currentDoc.rect((pageWidth - 80) / 2, 35, 80, 10, 'F');
 				currentDoc.setTextColor(255);
 
 				currentDoc.setLineWidth(0.4);
 				currentDoc.line(14, 40, pageWidth - 14, 40);
+				currentDoc.rect((pageWidth - 80) / 2, 35, 80, 10, 'F');
 
 				currentDoc.text(
 					`${statement.year} FINANCIAL STATEMENT`,
@@ -500,8 +500,8 @@ const FinancialStatement = () => {
 				},
 
 				headStyles: {
-					fillColor: [0, 0, 0],
-					textColor: 255,
+					fillColor: [255, 255, 255],
+					textColor: 0,
 					fontStyle: 'bold',
 					lineWidth: 0.5,
 					halign: 'center',
@@ -521,7 +521,6 @@ const FinancialStatement = () => {
 						boldRowIndices.includes(data.row.index)
 					) {
 						data.cell.styles.fontStyle = 'bold';
-						data.cell.styles.fillColor = [240, 240, 240];
 					}
 				},
 

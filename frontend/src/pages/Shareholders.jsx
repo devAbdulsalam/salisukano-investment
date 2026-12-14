@@ -336,11 +336,11 @@ const Shareholders = () => {
 				currentDoc.setFont('helvetica', 'bold');
 				currentDoc.setFontSize(14);
 				currentDoc.setFillColor(0);
-				currentDoc.rect(pageWidth / 2 - 30, 35, 60, 10, 'F');
 				currentDoc.setTextColor(255);
 
 				currentDoc.setLineWidth(0.4);
 				currentDoc.line(14, 40, pageWidth - 14, 40);
+				currentDoc.rect(pageWidth / 2 - 30, 35, 60, 10, 'F');
 
 				currentDoc.text('Shareholders', pageWidth / 2, 42, { align: 'center' });
 				currentDoc.setTextColor(0);
@@ -394,8 +394,8 @@ const Shareholders = () => {
 					lineWidth: 0.3,
 				},
 				headStyles: {
-					fillColor: [0, 0, 0],
-					textColor: 255,
+					fillColor: [255, 255, 255],
+					textColor: 0,
 					fontStyle: 'bold',
 					lineWidth: 0.5,
 				},

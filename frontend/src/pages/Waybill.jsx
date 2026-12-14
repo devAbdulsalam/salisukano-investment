@@ -261,11 +261,11 @@ const Waybill = () => {
 			doc.setFont('helvetica', 'bold');
 			doc.setFontSize(14);
 			doc.setFillColor(0);
-			doc.rect(pageWidth / 2 - 30, 35, 60, 10, 'F');
 			doc.setTextColor(255);
 
 			doc.setLineWidth(0.4);
 			doc.line(14, 40, pageWidth - 14, 40);
+			doc.rect(pageWidth / 2 - 30, 35, 60, 10, 'F');
 
 			doc.text('WAYBILL / RECEIPT', pageWidth / 2, 42, { align: 'center' });
 			doc.setTextColor(0);
